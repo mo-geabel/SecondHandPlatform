@@ -1,0 +1,175 @@
+﻿@using Microsoft.EntityFrameworkCore.Metadata.Internal
+@using Microsoft.AspNetCore.Identity
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+@{
+    ViewData["Title"] = "Home - SecondHub";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    // 1. Fetch the full user object to get the 'Balance'
+    ApplicationUser? currentUser = null;
+    if (SignInManager.IsSignedIn(User))
+    {
+        currentUser = await UserManager.GetUserAsync(User);
+    }
+}
+@if (User.Identity?.IsAuthenticated == true && TempData["JustLoggedIn"] != null)
+{
+    <div id="welcomeToast" class="position-fixed bottom-0 end-0 p-3" style="z-index: 1080;">
+        <div class="toast align-items-center text-white bg-light border-0 shadow-lg" role="alert">
+            <div class="d-flex">
+                <div class="toast-body fw-medium text-primary">
+                    Hey <strong>@currentUser?.FirstName</strong>, welcome back! 
+                </div>
+                <button type="button" class="btn-close btn-close-dark me-2 m-auto" data-bs-dismiss="toast"></button>
+            </div>
+        </div>
+    </div>
+}
+
+@* Hero Section with Search Bar *@
+<section class="hero-section position-relative overflow-hidden">
+    <div class="container py-5">
+        <div class="row align-items-center min-vh-80">
+            <div class="col-lg-6 text-white">
+                <h1 class="display-3 fw-bold mb-4">
+                    Buy & Sell <span class="text-warning">Second-Hand</span><br>Like a Pro
+                </h1>
+                <p class="lead mb-4">
+                    Trusted C2C marketplace with Escrow payments → Your money is safe until you get your item!
+                </p>
+
+                @* Big Search Bar *@
+                <form asp-controller="Product" asp-action="Index" method="get" class="d-flex flex-column flex-sm-row gap-3">
+                    <input type="text" name="searchTerm" class="form-control form-control-md rounded-pill shadow-sm" 
+                           placeholder="What are you looking for today?" style="max-width: 400px; font-size: 1rem;">
+                    <button type="submit" class="btn btn-warning btn-md rounded-pill px-5 shadow">
+                        <i class="bi bi-search me-2"></i> Search
+                    </button>
+                </form>
+
+                <div class="mt-4">
+                    <small class="opacity-75">Popular: iPhone 14, PS5, MacBook Air, Gaming Chair, Bicycle...</small>
+                </div>
+            </div>
+            <div class="col-lg-6 text-center text-lg-end mt-5 mt-lg-0 position-relative">
+                <div class="hero-image-container">
+                    <img src="~/home.jpg" alt="Second hand shopping" class="hero-img-pop img-fluid rounded-4 shadow-lg">
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Features / Trust badges with images *@
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="row text-center g-5">
+            <div class="col-md-3 col-6">
+                <div class="trust-circle mb-3 mx-auto">
+                    <img src="https://img.icons8.com/ios-filled/100/ffffff/shield.png" alt="Secure">
+                </div>
+                <h5>Escrow Protected</h5>
+                <small class="text-muted">Money released only after you confirm delivery</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="trust-circle mb-3 mx-auto bg-success">
+                    <img src="https://img.icons8.com/ios-filled/100/ffffff/truck.png" alt="Shipping">
+                </div>
+                <h5>Tracked Shipping</h5>
+                <small class="text-muted">Real-time cargo status updates</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="trust-circle mb-3 mx-auto bg-warning">
+                    <img src="https://img.icons8.com/ios-filled/100/ffffff/wallet.png" alt="Wallet">
+                </div>
+                <h5>Digital Wallet</h5>
+                <small class="text-muted">Instant payouts to sellers</small>
+            </div>
+            <div class="col-md-3 col-6">
+                <div class="trust-circle mb-3 mx-auto bg-danger">
+                    <img src="https://img.icons8.com/ios-filled/100/ffffff/flag.png" alt="Report">
+                </div>
+                <h5>Report System</h5>
+                <small class="text-muted">We remove scams in minutes</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+@* Featured Categories *@
+<section class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5 fw-bold">Shop by Category</h2>
+        <div class="row g-4">
+            @{ var categories = ViewBag.FeaturedCategories as List<Category> ?? new List<Category>(); }
+            @foreach (var cat in categories.Take(8))
+            {
+                <div class="col-6 col-md-4 col-lg-3 mb-4">
+                    <a asp-controller="Product" asp-action="Index" asp-route-categoryId="@cat.Id" class="text-decoration-none">
+                        <div class="category-card position-relative overflow-hidden rounded-4 text-center transition d-flex flex-column justify-content-center align-items-center" style="height:180px;">                            <!-- Auto gradient based on category name (unique color per category) -->
+                            <div class="gradient-bg"></div>
+
+                            <!-- Smart icon picker (add more if you want) -->
+                            <div class="icon-circle mb-3">
+                                @{
+                                    var icon = cat.Name.ToLower() switch {
+                                        string s when s.Contains("electronic") || s.Contains("phone") || s.Contains("computer") => "bi-laptop",
+                                        string s when s.Contains("fashion") || s.Contains("cloth") || s.Contains("shoe") => "bi-bag-heart",
+                                        string s when s.Contains("home") || s.Contains("furniture") => "bi-house-door",
+                                        string s when s.Contains("car") || s.Contains("auto") || s.Contains("vehicle") => "bi-car-front",
+                                        string s when s.Contains("book") => "bi-book",
+                                        string s when s.Contains("sport") => "bi-bicycle",
+                                        string s when s.Contains("toy") || s.Contains("game") => "bi-controller",
+                                        _ => "bi-bag"
+                                    };
+                                }
+                                <i class="bi @icon fs-1 text-white"></i>
+                            </div>
+
+                            <h5 class="fw-600 text-dark mb-1">@cat.Name</h5>
+                            <small class="text-muted opacity-0 hover-opacity">View all →</small>
+                        </div>
+                    </a>
+                </div>
+            }
+        </div>
+        <div class="text-center mt-4">
+            <a asp-controller="Category" asp-action="Index" class="btn btn-outline-primary btn-lg">All Categories →</a>
+        </div>
+    </div>
+</section>
+
+@* Recently Added Products *@
+<section class="py-5 bg-light">
+    <div class="container">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2 class="fw-bold">Fresh Arrivals</h2>
+            <a asp-controller="Product" asp-action="Index" class="btn btn-outline-dark">See all →</a>
+        </div>
+
+        <partial name="_ProductCarousel" model="ViewBag.RecentProducts ?? new List<Product>()" />
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // Only show if we just logged in (not on page refresh)
+            if (performance.navigation.type === 1) return; // skip on refresh
+
+            const toastEl = document.getElementById('welcomeToast');
+            if (toastEl) {
+                const toast = new bootstrap.Toast(toastEl.querySelector('.toast'), {
+                    delay: 3500,
+                    animation: true
+                });
+                toast.show();
+
+                // Optional: never show again in this session
+                toastEl.querySelector('.toast').addEventListener('hidden.bs.toast', () => {
+                    toastEl.remove();
+                });
+            }
+        });
+    </script>
+}

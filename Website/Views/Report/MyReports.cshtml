@@ -1,0 +1,98 @@
+﻿@model IEnumerable<Website.Models.ProductReport>
+
+<div class="container mt-5 mt-md-0 py-5">
+    <h2 class="mb-4"><i class="bi bi-shield-check text-dark"></i> My Reports</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-5">
+            <!-- Your beautiful empty state — keep 100% as is -->
+            <div class="mb-4 position-relative d-inline-block">
+                <div class="bg-light bg-gradient rounded-circle mx-auto" 
+                     style="width: 160px; height: 160px; opacity: 0.7;"></div>
+                <i class="bi bi-shield-check display-1 position-absolute top-50 start-50 translate-middle text-primary opacity-20"></i>
+                <i class="bi bi-stars display-4 position-absolute top-50 start-50 translate-middle text-warning"></i>
+            </div>
+
+            <h4 class="fw-medium text-dark mb-3">You haven't reported anything yet!</h4>
+            <p class="lead text-muted mb-4 max-w-75 mx-auto">
+                That means you’re having a great experience.<br>
+                Keep shopping safely
+            </p>
+
+            <a asp-controller="Product" asp-action="Index" 
+               class="btn btn-accent btn-lg rounded-pill px-5 shadow-sm hover-lift">
+                <i class="bi bi-search-heart-fill me-2"></i> Continue Shopping
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <!-- Your table goes here -->
+            <table class="table table-hover align-middle">
+                <thead class="table-light">
+                    <tr>
+                        <th>Product</th>
+                        <th>Title</th>
+                        <th>Reason</th>
+                        <th>Status</th>
+                        <th>Admin Reply</th>
+                        <th>Date</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                <a asp-controller="Product" asp-action="Details" asp-route-id="@item.ProductId" class="text-decoration-none d-flex align-items-center gap-3">
+                                    @if (item.Product?.Images?.Any() == true)
+                                    {
+                                        <img src="@item.Product.Images.First().ImageUrl" 
+                                                alt="@item.Product.Title" 
+                                                style="width: 60px; height: 60px; object-fit: cover; border-radius: 8px;" />
+                                    }
+                                    else
+                                    {
+                                        <div class="bg-secondary bg-opacity-10 d-flex align-items-center justify-content-center rounded" 
+                                                style="width: 60px; height: 60px;">
+                                            <i class="bi bi-image text-muted"></i>
+                                        </div>
+                                    }
+                                </a>
+                            </td>
+                            <td>@item.Product?.Title</td>
+                            <td>@item.Reason</td>
+                            <td>
+                                @if (item.IsResolved)
+                                {
+                                    <span class="badge bg-success">Replied</span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-warning text-dark">Pending</span>
+                                }
+                            </td>
+                            <td>
+                                @if (!string.IsNullOrEmpty(item.AdminReply))
+                                {
+                                    <div class="alert alert-info small mb-0 p-2">
+                                        <i class="bi bi-info-circle me-1"></i>@item.AdminReply
+                                    </div>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">—</span>
+                                }
+                            </td>
+                            <td class="text-muted small">
+                                @item.CreatedDate.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

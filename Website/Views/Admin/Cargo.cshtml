@@ -1,0 +1,43 @@
+﻿@model IEnumerable<Website.Models.Product>
+
+<div class="container mt-5 pt-5 mt-md-0">
+    <h2 class="mb-4"><i class="bi bi-truck text-dark"></i> Cargo Management</h2>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Product</th>
+                <th>Buyer</th>
+                <th>Current Status</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var item in Model)
+            {
+                <tr>
+                    <td>@item.Title</td>
+                    <td>@item.Buyer?.FirstName @item.Buyer?.LastName</td>
+                    <td>
+                        <span class="badge bg-warning text-dark">@item.OrderStatus</span>
+                    </td>
+                    <td>
+                        @if (item.OrderStatus == "Processing")
+                        {
+                            <form asp-action="UpdateCargo" method="post">
+                                <input type="hidden" name="productId" value="@item.Id" />
+                                <input type="hidden" name="status" value="Shipped" />
+                                <button type="submit" class="btn btn-primary btn-sm">
+                                    <i class="bi bi-truck"></i> Mark as Shipped
+                                </button>
+                            </form>
+                        }
+                        else if (item.OrderStatus == "Shipped")
+                        {
+                            <span class="text-success">Waiting for Buyer Confirmation...</span>
+                        }
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

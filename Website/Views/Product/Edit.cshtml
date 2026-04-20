@@ -1,0 +1,155 @@
+﻿@model Website.ViewModels.ProductViewModel
+@{
+    ViewData["Title"] = "Edit Item";
+}
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6 mt-5 mt-md-0">
+
+            <div class="card border-1 bg-light shadow-sm rounded-4">
+                <div class="card-body p-4 p-lg-5">
+
+                    <div class="text-center mb-4">
+                        <h4 class="fw-medium text-dark mb-1">Edit your item</h4>
+                        <small class="text-muted">Update details • Keep it real</small>
+                    </div>
+
+                    <form asp-action="Edit" enctype="multipart/form-data">
+                        <input type="hidden" asp-for="Id" />
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <input asp-for="Title" class="form-control form-control-sm rounded-pill" 
+                                   placeholder="Title" required />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="mb-3">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text rounded-start-pill">₺</span>
+                                <input asp-for="Price" class="form-control rounded-end-pill" 
+                                       type="number" min="1" step="0.01" placeholder="Price" required />
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <select asp-for="CategoryId" class="form-select form-select-sm rounded-pill" 
+                                    asp-items="ViewBag.Categories" required>
+                                <option value="">Select Category</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- TAGS -->
+                        <div class="mb-3">
+                            <div class="card border-0 p-3 rounded-4 shadow-sm">
+                                <small class="text-muted d-block mb-2 ms-1 fw-bold">Tags (Optional)</small>
+                                <div class="row g-2">
+                                    @if (ViewBag.Tags != null)
+                                    {
+                                        foreach (var tag in (IEnumerable<Website.Models.Tag>)ViewBag.Tags)
+                                        {
+                                            <div class="col-6 col-sm-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" 
+                                                           name="SelectedTagIds" value="@tag.Id" id="tag_@tag.Id"
+                                                           @(Model.SelectedTagIds?.Contains(tag.Id) == true ? "checked" : "")>
+                                                    <label class="form-check-label small text-secondary" for="tag_@tag.Id">
+                                                        @tag.Name
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Current Images -->
+                        @if (Model.CurrentImages?.Any() == true)
+                        {
+                            <div class="mb-3">
+                                <label class="form-label small text-muted fw-medium">Current photos (check to delete)</label>
+                                <div class="row g-2">
+                                    @foreach (var img in Model.CurrentImages)
+                                    {
+                                        <div class="col-4 position-relative">
+                                            <img src="@img.ImageUrl" class="img-fluid rounded-3" style="height: 90px; object-fit: cover;" />
+                                            <div class="position-absolute top-0 end-0 m-1">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" name="ImagesToDelete" value="@img.Id" />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            </div>
+                        }
+
+                        <!-- New Images -->
+                        <div class="mb-3">
+                            <input asp-for="ImageUploads" type="file" accept="image/*" multiple 
+                                   class="form-control form-control-sm rounded-pill"
+                                   onchange="previewImages(this)" />
+                            <div class="form-text text-muted small ms-2">Add more photos (up to 5 total)</div>
+                            <div id="imagePreview" class="row g-2 mt-2"></div>
+                        </div>
+
+                        <!-- Description (With ID for TinyMCE) -->
+                        <div class="mb-4">
+                            <textarea asp-for="Description" id="description-editor" class="form-control form-control-sm rounded-3" 
+                                      rows="4" placeholder="Update description..."></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Buttons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="MyProducts" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
+                                Save Changes
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+
+    <!-- TinyMCE Script -->
+    <script src="https://cdn.tiny.cloud/1/u8adwlv3sd694qexynf1dfnpl7hzak1ipdpmw6e0u03g94vc/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+    
+    <script>
+        // Initialize TinyMCE
+        tinymce.init({
+            selector: '#description-editor', // Matches the ID added to textarea
+            height: 300,
+            menubar: false,
+            plugins: 'advlist autolink lists link image charmap preview anchor',
+            toolbar: 'undo redo | bold italic underline | bullist numlist | removeformat'
+        });
+
+        // Image Preview Logic
+        function previewImages(input) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            [...input.files].slice(0,5).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.innerHTML += `
+                        <div class="col-3"><img src="${e.target.result}" class="img-fluid rounded-3"></div>`;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+}

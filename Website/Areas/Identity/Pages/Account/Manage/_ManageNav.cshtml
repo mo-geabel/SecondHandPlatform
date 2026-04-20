@@ -1,0 +1,46 @@
+@inject SignInManager<ApplicationUser> SignInManager
+@{
+    var hasExternalLogins = (await SignInManager.GetExternalAuthenticationSchemesAsync()).Any();
+}
+
+<div class="list-group list-group-flush rounded-4 shadow-sm overflow-hidden">
+    
+    <a asp-page="./Index" 
+       class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center @ManageNavPages.IndexNavClass(ViewContext)">
+        <i class="bi bi-person-circle me-3 fs-5"></i>
+        <span>Profile</span>
+    </a>
+
+    <a asp-page="./Email" 
+       class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center @ManageNavPages.EmailNavClass(ViewContext)">
+        <i class="bi bi-envelope me-3 fs-5"></i>
+        <span>Email</span>
+    </a>
+
+    <a asp-page="./ChangePassword" 
+       class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center @ManageNavPages.ChangePasswordNavClass(ViewContext)">
+        <i class="bi bi-lock me-3 fs-5"></i>
+        <span>Password</span>
+    </a>
+
+    @if (hasExternalLogins)
+    {
+        <a asp-page="./ExternalLogins" 
+           class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center @ManageNavPages.ExternalLoginsNavClass(ViewContext)">
+            <i class="bi bi-box-arrow-in-right me-3 fs-5"></i>
+            <span>External logins</span>
+        </a>
+    }
+    
+    <a asp-page="./TwoFactorAuthentication" 
+       class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center @ManageNavPages.TwoFactorAuthenticationNavClass(ViewContext)">
+        <i class="bi bi-shield-lock me-3 fs-5"></i>
+        <span>2-FA</span>
+    </a>
+    
+    <a asp-page="./PersonalData" 
+       class="list-group-item list-group-item-action py-3 px-4 d-flex align-items-center @ManageNavPages.PersonalDataNavClass(ViewContext)">
+        <i class="bi bi-file-person me-3 fs-5"></i>
+        <span>Personal data</span>
+    </a>
+</div>

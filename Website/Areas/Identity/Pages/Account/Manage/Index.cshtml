@@ -1,0 +1,49 @@
+﻿@page
+@model IndexModel
+@{
+    ViewData["Title"] = "My Profile";
+    ViewData["ActivePage"] = ManageNavPages.Index;
+}
+
+<partial name="_StatusMessage" for="StatusMessage" />
+
+<form id="profile-form" method="post" class="space-y-5">
+
+    <!-- Full Name -->
+    <div>
+        <label asp-for="Input.FullName" class="form-label small text-muted mb-1">
+            Full Name <span class="text-danger">*</span>
+        </label>
+        <input asp-for="Input.FullName" 
+            class="form-control form-control-sm rounded-pill" 
+            placeholder="John Doe" />
+        <span asp-validation-for="Input.FullName" class="text-danger small"></span>
+    </div>
+
+    <!-- Phone Number -->
+    <div>
+        <label asp-for="Input.PhoneNumber" class="form-label small text-muted mb-1">
+            Phone number <span class="text-secondary">(optional)</span>
+        </label>
+        <input asp-for="Input.PhoneNumber" 
+               class="form-control form-control-sm rounded-pill" 
+               placeholder="+90 5xx xxx xxxx" />
+        <span asp-validation-for="Input.PhoneNumber" class="text-danger small"></span>
+    </div>
+
+    <!-- Buttons -->
+    <div class="pt-3 d-flex gap-3 justify-content-end flex-wrap">
+        <a asp-area="Identity" asp-page="/Account/Manage/Index"
+           class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+            <i class="bi bi-x-lg me-1"></i> Cancel
+        </a>
+        <button type="submit" 
+                class="btn btn-primary btn-sm rounded-pill px-4">
+            <i class="bi bi-check2 me-1"></i> Save Changes
+        </button>
+    </div>
+</form>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -1,0 +1,72 @@
+﻿@model Website.ViewModels.PaymentViewModel
+
+<div class="container mt-5">
+    <h2 class="mb-4">Secure Checkout</h2>
+    <div class="row">
+        <!-- Left: Payment Form -->
+        <div class="col-md-8">
+            <div class="card shadow-sm">
+                <div class="card-header bg-white">
+                    <h5 class="mb-0"><i class="bi bi-credit-card"></i> Payment Details</h5>
+                </div>
+                <div class="card-body">
+                    <form asp-action="Checkout" method="post">
+                        <input type="hidden" asp-for="ProductId" />
+                        
+                        <div class="mb-3">
+                            <label asp-for="CardHolderName" class="form-label">Name on Card</label>
+                            <input asp-for="CardHolderName" class="form-control" placeholder="John Doe" />
+                            <span asp-validation-for="CardHolderName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="CardNumber" class="form-label">Card Number</label>
+                            <input asp-for="CardNumber" class="form-control" placeholder="0000 0000 0000 0000" />
+                            <span asp-validation-for="CardNumber" class="text-danger"></span>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="ExpirationDate" class="form-label">Expiry (MM/YY)</label>
+                                <input asp-for="ExpirationDate" class="form-control" placeholder="01/25" />
+                                <span asp-validation-for="ExpirationDate" class="text-danger"></span>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label asp-for="Cvv" class="form-label">CVV</label>
+                                <input asp-for="Cvv" class="form-control" placeholder="123" />
+                                <span asp-validation-for="Cvv" class="text-danger"></span>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-success btn-lg">
+                                Pay @Model.Price.ToString("C")
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right: Order Summary -->
+        <div class="col-md-4">
+            <div class="card bg-light">
+                <div class="card-body">
+                    <h5 class="card-title">Order Summary</h5>
+                    <hr />
+                    <div class="text-center mb-3">
+                        @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                        {
+                            <img src="@Model.ImageUrl" class="img-fluid rounded" style="max-height: 150px;" />
+                        }
+                    </div>
+                    <p class="fw-bold">@Model.ProductName</p>
+                    <div class="d-flex justify-content-between">
+                        <span>Total:</span>
+                        <span class="fs-4 text-success">@Model.Price.ToString("C")</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

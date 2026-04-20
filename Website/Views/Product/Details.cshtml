@@ -1,0 +1,182 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Website.Models
+@model Website.Models.Product
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    ViewData["Title"] = Model.Title;
+    var currentUser = await UserManager.GetUserAsync(User);
+    var isOwner = currentUser?.Id == Model.UserId;
+    var isAdmin = User.IsInRole("Admin");
+}
+
+<div class="container py-4 py-md-5">
+    <!-- Success/Error Alerts -->
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show rounded-4 shadow-sm">
+            <i class="bi bi-check-circle-fill"></i> @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+    @if (TempData["Error"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show rounded-4 shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill"></i> @TempData["Error"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="row g-4 g-xl-5" style="display: flex; justify-content: center; align-items: center;">
+        <!-- Image Carousel - Left Side (bigger on large screens) -->
+        <div class="col-lg-6">
+            <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+                @if (Model.Images?.Any() == true)
+                {
+                    <div id="productCarousel" class="carousel slide">
+                        <div class="carousel-inner">
+                            @foreach (var (img, index) in Model.Images.Select((x, i) => (x, i)))
+                            {
+                                <div class="carousel-item @(index == 0 ? "active" : "")">
+                                    <img src="@img.ImageUrl" class="d-block w-100" 
+                                         alt="@Model.Title" style="height: 420px; object-fit: cover;">
+                                </div>
+                            }
+                        </div>
+                        @if (Model.Images.Count > 1)
+                        {
+                            <button class="carousel-control-prev" type="button" data-bs-target="#productCarousel" data-bs-slide="prev">
+                                <span class="carousel-control-prev-icon"></span>
+                            </button>
+                            <button class="carousel-control-next" type="button" data-bs-target="#productCarousel" data-bs-slide="next">
+                                <span class="carousel-control-next-icon"></span>
+                            </button>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="bg-light d-flex align-items-center justify-content-center rounded-4" style="height: 500px;">
+                        <i class="bi bi-image fs-1 text-muted"></i>
+                    </div>
+                }
+            </div>
+        </div>
+
+        <!-- Details - Right Side (slim & clean) -->
+        <div class="col-lg-5">
+            <div class="card border-1 shadow-sm rounded-4 h-100 bg-light">
+                <div class="card-body p-4 p-lg-4 d-flex flex-column">
+                    <!-- Title + Price -->
+                    <div>
+                        <h2 class="fw-bold text-dark mb-3">@Model.Title</h2>
+                        <h3 class="text-primary fw-bold mb-3">@Model.Price.ToString("C0")</h3>
+                    </div>
+
+                    <!-- Status Badge -->
+                    <div class="mb-4">
+                        @if (Model.IsSold)
+                        {
+                            <span class="badge bg-danger fs-6 px-4 py-2">SOLD OUT</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success fs-6 px-4 py-2">Available</span>
+                        }
+                    </div>
+
+                    <!-- Info Rows -->
+                    <div class="small text-muted mb-4">
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span>Category</span>
+                            <span class="text-dark fw-medium">@(Model.Category?.Name ?? "—")</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span>Seller</span>
+                            <span class="text-dark fw-medium">@(Model.User?.UserName ?? "Unknown")</span>
+                        </div>
+                        <div class="d-flex justify-content-between py-2 border-bottom">
+                            <span>Listed</span>
+                            <span class="text-dark fw-medium">@Model.CreatedDate.ToString("MMM d, yyyy", System.Globalization.CultureInfo.InvariantCulture)</span>
+                        </div>
+                        @if (Model.Tags?.Any() == true)
+                        {
+                            <div class="d-flex justify-content-between py-2 align-items-center">
+                                <span>Tags</span>
+                                <div class="d-flex gap-1 flex-wrap justify-content-end">
+                                    @foreach (var tag in Model.Tags)
+                                    {
+                                        <span class="badge bg-secondary bg-opacity-25 text-dark rounded-pill px-2 py-1">
+                                            @tag.Name
+                                        </span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-3">
+                        <h6 class="fw-bold mb-2">Description</h6>
+                        <p class="text-muted lh-lg">@Html.Raw(Model.Description)</p>
+                    </div>
+
+                    <!-- Action Buttons (bottom) -->
+                    <div class="mt-auto pt-3 border-top">
+                        <div class="d-flex flex-wrap gap-2 justify-content-end align-items-center">
+
+                            <!-- Back – your reference size -->
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                                <i class="bi bi-arrow-left me-1"></i> Back
+                            </a>
+
+                            <!-- Report -->
+                            @if (!isOwner && !isAdmin && User.Identity?.IsAuthenticated == true)
+                            {
+                                <a asp-controller="Report" asp-action="Create" asp-route-productId="@Model.Id"
+                                class="btn btn-outline-danger btn-sm rounded-pill px-4">
+                                    <i class="bi bi-flag me-1"></i> Report
+                                </a>
+                            }
+
+                            <!-- Buy Now -->
+                            @if (!isOwner && !isAdmin && !Model.IsSold)
+                            {
+                                <a asp-controller="Payment" asp-action="Checkout" asp-route-id="@Model.Id"
+                                class="btn btn-accent btn-sm rounded-pill px-4 shadow-sm">
+                                    <i class="bi bi-cart-check me-1"></i> Buy Now
+                                </a>
+                            }
+
+                            <!-- Edit -->
+                            @if (isOwner)
+                            {
+                                <a asp-action="Edit" asp-route-id="@Model.Id"
+                                class="btn btn-outline-primary btn-sm rounded-pill px-4">
+                                    <i class="bi bi-pencil me-1"></i> Edit
+                                </a>
+                            }
+
+                            <!-- Delete -->
+                            @if (isOwner || isAdmin)
+                            {
+                                <a asp-action="Delete" asp-route-id="@Model.Id"
+                                class="btn btn-danger btn-sm rounded-pill px-4">
+                                    <i class="bi bi-trash me-1"></i> Delete
+                                </a>
+                            }
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .carousel-control-prev, .carousel-control-next {
+        width: 10%;
+        background: linear-gradient(90deg, rgba(0,0,0,0.4), transparent);
+    }
+    .carousel-control-next { background: linear-gradient(270deg, rgba(0,0,0,0.4), transparent); }
+</style>

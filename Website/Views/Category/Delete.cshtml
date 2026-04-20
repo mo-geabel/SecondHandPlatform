@@ -1,0 +1,68 @@
+﻿@model Website.Models.Category
+@{
+    ViewData["Title"] = "Delete Category";
+}
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6 mt-5 mt-md-0">
+
+            <div class="card border-1 bg-light shadow-sm rounded-4">
+                <div class="card-body p-4 p-lg-5 text-center">
+
+                    <!-- Title -->
+                    <div class="mb-4">
+                        <h4 class="fw-medium text-dark mb-1">
+                            <i class="bi bi-trash text-dark me-2"></i> Delete Category
+                        </h4>
+                        <small class="text-muted">This action cannot be undone</small>
+                    </div>
+
+                    <!-- Error Message -->
+                    @if (TempData["ErrorMessage"] != null)
+                    {
+                        <div class="alert alert-danger small rounded-3 mb-4">
+                            <i class="bi bi-exclamation-triangle-fill me-1"></i>
+                            @TempData["ErrorMessage"]
+                        </div>
+                    }
+
+                    <!-- Warning Card -->
+                    <div class="alert alert-warning text-start mb-4 p-4 rounded-4">
+                        <h5 class="mb-2">
+                            <i class="bi bi-exclamation-triangle-fill text-warning me-2"></i>
+                            Are you sure?
+                        </h5>
+                        <p class="mb-0">This will permanently delete the category and all related data.</p>
+                    </div>
+
+                    <!-- Category Info -->
+                    <div class="bg-white rounded-4 p-4 shadow-sm mb-4">
+                        <h5 class="fw-bold text-dark">@Model.Name</h5>
+                        @if (!string.IsNullOrEmpty(Model.Description))
+                        {
+                            <p class="text-muted small mb-0">@Model.Description</p>
+                        }
+                        else
+                        {
+                            <p class="text-muted small mb-0"><em>No description</em></p>
+                        }
+                    </div>
+
+                    <!-- Buttons -->
+                    <form asp-action="Delete" class="d-inline">
+                        <input type="hidden" asp-for="Id" />
+                        <div class="d-flex gap-2 justify-content-center">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4">
+                                <i class="bi bi-trash me-1"></i> Delete Category
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,129 @@
+﻿@model IEnumerable<Website.Models.Product>
+
+@{
+    ViewData["Title"] = "My Purchases";
+}
+
+<div class="container mt-5 mt-md-0 py-5">
+    <h2 class="mb-4"><i class="bi bi-bag-check-fill text-dark"></i> Purchase History</h2>
+
+    @if (!Model.Any())
+    {
+        <div class="text-center py-1">
+            <!-- Shopping vibe illustration -->
+            <div class="mb-4 position-relative d-inline-block">
+                <div class="bg-light bg-gradient rounded-circle mx-auto" 
+                    style="width: 160px; height: 160px; opacity: 0.7;"></div>
+                <i class="bi bi-bag display-1 position-absolute top-50 start-50 translate-middle text-primary opacity-20"></i>
+                <i class="bi bi-stars display-4 position-absolute top-50 start-50 translate-middle text-warning"></i>
+            </div>
+            <h4 class="fw-medium text-dark mb-3">Your shopping adventure hasn't started yet!</h4>
+
+            <p class="lead text-muted mb-4 max-w-75 mx-auto">
+                Thousands of amazing second-hand deals are waiting for you.<br>
+                Find your next treasure today
+            </p>
+
+            <!-- Juicy shopping CTA -->
+            <a asp-controller="Product" asp-action="Index" 
+            class="btn btn-accent btn-lg rounded-pill px-5 shadow-lg hover-lift">
+                <i class="bi bi-search-heart-fill me-2"></i>
+                Start Shopping Now
+            </a>
+
+            <div class="mt-4">
+                <small class="text-muted">
+                    or check out the 
+                    <a asp-controller="Product" asp-action="Index" class="text-primary fw-medium text-decoration-underline">
+                        latest deals →
+                    </a>
+                </small>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle shadow-sm rounded">
+                <thead class="table-success">
+                    <tr>
+                        <th>Image</th>
+                        <th>Title</th>
+                        <th>Price</th>
+                        <th>Category</th>
+                        <th>Seller</th>
+                        <th>Status</th> <!-- NEW COLUMN -->
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td>
+                                @if (item.Images != null && item.Images.Any())
+                                {
+                                    <img src="@item.Images.First().ImageUrl" alt="Product" style="width: 60px; height: 60px; object-fit: cover; border-radius: 5px;" />
+                                }
+                                else
+                                {
+                                    <div class="bg-secondary text-white d-flex align-items-center justify-content-center rounded" style="width: 60px; height: 60px;">
+                                        <i class="bi bi-camera-video-off"></i>
+                                    </div>
+                                }
+                            </td>
+                            <td class="fw-bold">@item.Title</td>
+                            <td class="text-success fw-bold">@item.Price.ToString("C")</td>
+                            <td><span class="badge bg-info text-dark">@item.Category?.Name</span></td>
+                            <td>
+                                <i class="bi bi-person-circle"></i> @(item.User?.UserName ?? "Unknown")
+                            </td>
+                            <td>
+                                <!-- STATUS BADGES -->
+                                @if (item.OrderStatus == "Delivered")
+                                {
+                                    <span class="badge bg-success">
+                                        <i class="bi bi-check-circle"></i> Delivered
+                                    </span>
+                                }
+                                else if (item.OrderStatus == "Shipped")
+                                {
+                                    <span class="badge bg-primary">
+                                        <i class="bi bi-truck"></i> Shipped
+                                    </span>
+                                }
+                                else if (item.OrderStatus == "Processing")
+                                {
+                                    <span class="badge bg-warning text-dark">
+                                        <i class="bi bi-hourglass-split"></i> Processing
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="badge bg-secondary">@item.OrderStatus</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="d-flex gap-2">
+                                    <a asp-action="Details" asp-route-id="@item.Id" class="btn btn-sm btn-outline-primary">
+                                        View
+                                    </a>
+
+                                    <!-- CONFIRM RECEIPT BUTTON (Only if Shipped) -->
+                                    @if (item.OrderStatus == "Shipped")
+                                    {
+                                        <form asp-action="ConfirmReceipt" asp-route-id="@item.Id" method="post">
+                                            <button type="submit" class="btn btn-sm btn-success" onclick="return confirm('Do you confirm that you have received this item? The money will be released to the seller.');">
+                                                <i class="bi bi-box-seam"></i> Confirm Receipt
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

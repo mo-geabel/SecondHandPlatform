@@ -1,0 +1,155 @@
+html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+
+.hero-section {
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color: white;
+  position: relative;
+}
+.hero-img {
+  max-height: 500px;
+  object-fit: cover;
+}
+.feature-icon {
+  width: 70px;
+  height: 70px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+}
+.category-img {
+  width: 80px;
+  height: 80px;
+  object-fit: cover;
+  border-radius: 50%;
+  margin: 0 auto;
+}
+.hover-shadow-lg:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.15) !important;
+}
+.transition {
+  transition: all 0.3s ease;
+}
+.trust-circle {
+  width: 90px;
+  height: 90px;
+  border-radius: 50%;
+  background: #667eea; /* fallback color for the first one */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 5px solid rgba(255,255,255,0.3);
+  box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+  transition: transform 0.3s ease;
+}
+.trust-circle:hover {
+  transform: scale(1.15);
+}
+.trust-circle img {
+  width: 50px;
+  height: 50px;
+  filter: brightness(0) invert(1); /* makes any icon pure white */
+}
+.hero-image-container {
+  position: relative;
+  height: 520px; /* adjust if needed */
+}
+
+.hero-img-pop {
+  position: absolute;
+  max-width: 120%;          /* makes it bigger and "burst out" */
+  height: 520px;
+  object-fit: cover;
+  left: 0%;               /* pushes it into the text side */
+  top: 50%;
+  transform: translateY(-50%);
+  transition: all 0.4s ease;
+  mask-image: linear-gradient(to right, transparent 0%, black 30%, black 100%);
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, black 30%, black 100%);
+}
+
+/* Hover = even more alive */
+.hero-img-pop:hover {
+  transform: translateY(-50%) translateX(20px) scale(1.03);
+  box-shadow: 0 30px 10px rgba(0,0,0,0.4);
+}
+
+.category-card {
+  height: 180px;
+  background: white;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.07);
+  transition: all 0.35s ease;
+  border: 1px solid rgba(0,0,0,0.05);
+}
+.category-card:hover {
+  transform: translateY(-12px);
+  box-shadow: 0 25px 50px rgba(0,0,0,0.15);
+}
+.gradient-bg {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, #667eea, #764ba2);
+  opacity: 0.1;
+  transition: opacity 0.35s;
+}
+.category-card:hover .gradient-bg { opacity: 0.2; }
+
+.icon-circle {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, var(--bs-primary), var(--bs-purple, #764ba2));
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  box-shadow: 0 10px 30px rgba(102,106,241,0.3);
+  transition: all 0.35s;
+}
+.category-card:hover .icon-circle {
+  transform: scale(1.15);
+  box-shadow: 0 15px 40px rgba(102,106,241,0.4);
+}
+.hover-opacity { transition: opacity 0.3s; }
+.category-card:hover .hover-opacity { opacity: 1 !important; }
+
+.personal-welcome {
+  background: linear-gradient(to right, #f8f9fa 0%, #e9ecef 100%);
+  border-bottom: 1px solid #dee2e6;
+}
+.slide-in {
+  animation: slideInFromTop 0.8s ease-out;
+}
+.fade-in {
+  animation: fadeIn 1.2s ease-out;
+}
+@keyframes slideInFromTop {
+  from { transform: translateY(-50px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

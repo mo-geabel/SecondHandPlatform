@@ -1,0 +1,138 @@
+﻿@model Website.ViewModels.ProductViewModel
+@{
+    ViewData["Title"] = "Sell Item";
+}
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6 mt-5 mt-md-0">
+
+            <!-- Ultra-slim card -->
+            <div class="card border-1 bg-light shadow-sm rounded-4">
+                <div class="card-body p-4 p-lg-5">
+
+                    <!-- Tiny soft title -->
+                    <div class="text-center mb-4">
+                        <h4 class="fw-medium text-dark mb-1">List your item</h4>
+                        <small class="text-muted">Fast • Safe • Free</small>
+                    </div>
+
+                    <form asp-action="Create" enctype="multipart/form-data">
+
+                        <!-- Title -->
+                        <div class="mb-3">
+                            <input asp-for="Title" class="form-control form-control-sm rounded-pill" 
+                                   placeholder="Title" required />
+                            <span asp-validation-for="Title" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Price -->
+                        <div class="mb-3">
+                            <div class="input-group input-group-sm">
+                                <span class="input-group-text rounded-start-pill">₺</span>
+                                <input asp-for="Price" class="form-control rounded-end-pill" 
+                                       type="number" min="1" step="0.01" placeholder="Price" required />
+                            </div>
+                            <span asp-validation-for="Price" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Category -->
+                        <div class="mb-3">
+                            <select asp-for="CategoryId" class="form-select form-select-sm rounded-pill" 
+                                    asp-items="ViewBag.Categories" required>
+                                <option value="">Select Category</option>
+                            </select>
+                            <span asp-validation-for="CategoryId" class="text-danger small"></span>
+                        </div>
+
+                        <!-- 
+                        ========================================
+                        TAGS SECTION (Integrated Design) 
+                        ========================================
+                        -->
+                        <div class="mb-3">
+                            <div class="card border-0 p-3 rounded-4 shadow-sm">
+                                <small class="text-muted d-block mb-2 ms-1 fw-bold">Tags (Optional)</small>
+                                <div class="row g-2">
+                                    @if (ViewBag.Tags != null)
+                                    {
+                                        foreach (var tag in (IEnumerable<Website.Models.Tag>)ViewBag.Tags)
+                                        {
+                                            <div class="col-6 col-sm-4">
+                                                <div class="form-check">
+                                                    <input class="form-check-input" type="checkbox" 
+                                                           name="SelectedTagIds" value="@tag.Id" id="tag_@tag.Id">
+                                                    <label class="form-check-label small text-secondary" for="tag_@tag.Id">
+                                                        @tag.Name
+                                                    </label>
+                                                </div>
+                                            </div>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <small class="text-muted">No tags available.</small>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        <!-- ======================================== -->
+
+                        <!-- Images -->
+                        <div class="mb-3">
+                            <input asp-for="ImageUploads" type="file" accept="image/*" multiple 
+                                   class="form-control form-control-sm rounded-pill"
+                                   onchange="previewImages(this)" />
+                            <div class="form-text text-muted small ms-2">Up to 5 photos</div>
+                            <div id="imagePreview" class="row g-2 mt-2 justify-content-center"></div>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <textarea asp-for="Description" class="form-control form-control-sm rounded-4 p-3" 
+                                      rows="4" placeholder="Describe your item..." required></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Buttons - slim & soft -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-action="Index" class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                                Cancel
+                            </a>
+                            <button type="submit" class="btn btn-primary btn-sm rounded-pill px-4">
+                                Publish
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+<script src="https://cdn.tiny.cloud/1/u8adwlv3sd694qexynf1dfnpl7hzak1ipdpmw6e0u03g94vc/tinymce/6/tinymce.min.js" referrerpolicy="origin"></script>
+<script>
+    tinymce.init({
+        selector: 'textarea#Description',
+        height: 300,
+        menubar: false
+    });
+</script>
+    <script>
+        function previewImages(input) {
+            const preview = document.getElementById('imagePreview');
+            preview.innerHTML = '';
+            [...input.files].slice(0,5).forEach(file => {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.innerHTML += `
+                        <div class="col-3 position-relative">
+                            <img src="${e.target.result}" class="img-fluid rounded-3 shadow-sm border" style="height: 60px; width: 100%; object-fit: cover;">
+                        </div>`;
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+    </script>
+}

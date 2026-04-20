@@ -1,0 +1,61 @@
+﻿@model Website.Models.ProductReport
+@{
+    ViewData["Title"] = "Report Item";
+}
+
+<div class="container py-4 py-md-5">
+    <div class="row justify-content-center">
+        <div class="col-12 col-md-9 col-lg-7 col-xl-6 mt-5 mt-md-0">
+
+            <!-- Slim & clean card -->
+            <div class="card border-1 bg-light shadow-sm rounded-4">
+                <div class="card-body p-4 p-lg-5">
+
+                    <!-- Soft title -->
+                    <div class="text-center mb-4">
+                        <h4 class="fw-medium text-dark mb-1">Report this item</h4>
+                        <small class="text-muted">Help us keep SecondHub safe</small>
+                    </div>
+
+                    <form asp-action="Create">
+                        <input type="hidden" asp-for="ProductId" />
+
+                        <!-- Reason -->
+                        <div class="mb-3">
+                            <select asp-for="Reason" class="form-select form-select-sm rounded-pill" required>
+                                <option value="" disabled selected>Choose a reason...</option>
+                                <option value="Scam">Scam / Fake Item</option>
+                                <option value="Harassment">Harassment / Abusive Content</option>
+                                <option value="WrongCategory">Wrong Category</option>
+                                <option value="Other">Other</option>
+                            </select>
+                            <span asp-validation-for="Reason" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Description -->
+                        <div class="mb-4">
+                            <textarea asp-for="Description" class="form-control form-control-sm rounded-3" 
+                                      rows="3" placeholder="Please explain what’s wrong..." required></textarea>
+                            <span asp-validation-for="Description" class="text-danger small"></span>
+                        </div>
+
+                        <!-- Uniform slim buttons with icons -->
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a asp-controller="Product" asp-action="Details" asp-route-id="@Model.ProductId"
+                               class="btn btn-outline-secondary btn-sm rounded-pill px-4">
+                                <i class="bi bi-arrow-left me-1"></i> Cancel
+                            </a>
+                            <button type="submit" class="btn btn-danger btn-sm rounded-pill px-4">
+                                <i class="bi bi-flag-fill me-1"></i> Submit Report
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}
